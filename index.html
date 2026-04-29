@@ -1,0 +1,1203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Madeekub — Candidate Database Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  :root {
+    /* Madeekub Brand Colors */
+    --primary:       #1a7fd4;
+    --primary-dark:  #1464aa;
+    --primary-light: #e8f3fc;
+    --primary-mid:   #d0e8f8;
+
+    /* Neutrals */
+    --bg:            #f0f4f8;
+    --surface:       #ffffff;
+    --border:        #e2e8f0;
+    --border-soft:   #f1f5f9;
+
+    /* Text */
+    --text:          #1e293b;
+    --text-muted:    #64748b;
+    --text-light:    #94a3b8;
+
+    /* Status */
+    --green:         #10b981;
+    --green-bg:      #ecfdf5;
+    --red:           #ef4444;
+    --red-bg:        #fef2f2;
+    --amber:         #f59e0b;
+    --amber-bg:      #fffbeb;
+    --blue:          #3b82f6;
+    --blue-bg:       #eff6ff;
+    --purple:        #8b5cf6;
+
+    /* Shadow */
+    --shadow-sm:     0 1px 3px rgba(0,0,0,.06), 0 1px 2px rgba(0,0,0,.04);
+    --shadow:        0 4px 12px rgba(0,0,0,.08);
+    --shadow-md:     0 8px 24px rgba(0,0,0,.10);
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    font-family: 'Sarabun', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    font-size: 14px;
+  }
+
+  /* ── TOP NAV ── */
+  .topnav {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 60px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: var(--shadow-sm);
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .brand-icon {
+    width: 36px;
+    height: 36px;
+    background: var(--primary);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: -1px;
+  }
+  .brand-name {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--primary);
+    letter-spacing: -.3px;
+  }
+  .brand-tag {
+    font-size: 11px;
+    color: var(--text-muted);
+    font-weight: 400;
+    margin-left: 2px;
+  }
+  .nav-meta {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+  .nav-badge {
+    background: var(--primary-light);
+    color: var(--primary);
+    border-radius: 20px;
+    padding: 3px 10px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  /* ── LAYOUT ── */
+  .layout {
+    display: flex;
+    min-height: calc(100vh - 60px);
+  }
+
+  /* ── SIDEBAR ── */
+  .sidebar {
+    width: 220px;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    padding: 20px 0;
+    flex-shrink: 0;
+  }
+  .sidebar-section {
+    padding: 0 16px;
+    margin-bottom: 4px;
+  }
+  .sidebar-label {
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--text-light);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    padding: 12px 8px 6px;
+  }
+  .sidebar-btn {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 9px 12px;
+    border: none;
+    background: none;
+    color: var(--text-muted);
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 500;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all .15s;
+    text-align: left;
+  }
+  .sidebar-btn:hover {
+    background: var(--primary-light);
+    color: var(--primary);
+  }
+  .sidebar-btn.active {
+    background: var(--primary-light);
+    color: var(--primary);
+    font-weight: 600;
+  }
+  .sidebar-btn .icon { font-size: 16px; width: 20px; text-align: center; }
+  .sidebar-btn .count {
+    margin-left: auto;
+    background: var(--primary);
+    color: #fff;
+    font-size: 10px;
+    font-weight: 700;
+    border-radius: 10px;
+    padding: 1px 6px;
+    min-width: 20px;
+    text-align: center;
+  }
+
+  /* ── MAIN ── */
+  .main { flex: 1; padding: 28px 32px; overflow-y: auto; }
+
+  /* ── PAGE HEADER ── */
+  .page-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 24px;
+  }
+  .page-title { font-size: 22px; font-weight: 700; color: var(--text); }
+  .page-sub { font-size: 13px; color: var(--text-muted); margin-top: 2px; }
+  .header-actions { display: flex; gap: 8px; }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 16px;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    transition: all .15s;
+  }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:hover { background: var(--primary-dark); }
+  .btn-outline { background: #fff; color: var(--text-muted); border: 1.5px solid var(--border); }
+  .btn-outline:hover { border-color: var(--primary); color: var(--primary); }
+
+  /* ── TABS (pill style) ── */
+  .tab-wrap { margin-bottom: 24px; }
+  .tab-bar {
+    display: flex;
+    gap: 4px;
+    background: var(--border-soft);
+    border-radius: 10px;
+    padding: 4px;
+    width: fit-content;
+    flex-wrap: wrap;
+  }
+  .tab-btn {
+    padding: 7px 16px;
+    border: none;
+    background: none;
+    color: var(--text-muted);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    border-radius: 7px;
+    cursor: pointer;
+    transition: all .15s;
+    white-space: nowrap;
+  }
+  .tab-btn:hover { color: var(--primary); }
+  .tab-btn.active {
+    background: var(--surface);
+    color: var(--primary);
+    box-shadow: var(--shadow-sm);
+  }
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  /* ── KPI ROW ── */
+  .kpi-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+  .kpi {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 18px 20px;
+    box-shadow: var(--shadow-sm);
+    position: relative;
+    overflow: hidden;
+  }
+  .kpi::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: var(--kpi-color, var(--primary));
+    border-radius: 12px 12px 0 0;
+  }
+  .kpi .k-icon {
+    width: 36px; height: 36px;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+    margin-bottom: 10px;
+    background: var(--kpi-bg, var(--primary-light));
+  }
+  .kpi .k-value { font-size: 28px; font-weight: 800; color: var(--kpi-color, var(--primary)); line-height: 1; }
+  .kpi .k-label { font-size: 12px; color: var(--text-muted); font-weight: 500; margin-top: 4px; }
+  .kpi .k-delta { font-size: 11px; font-weight: 600; margin-top: 6px; }
+  .kpi .k-delta.up { color: var(--green); }
+  .kpi .k-delta.down { color: var(--red); }
+  .kpi .k-delta.neutral { color: var(--amber); }
+  .kpi.green { --kpi-color: var(--green); --kpi-bg: var(--green-bg); }
+  .kpi.red { --kpi-color: var(--red); --kpi-bg: var(--red-bg); }
+  .kpi.amber { --kpi-color: var(--amber); --kpi-bg: var(--amber-bg); }
+  .kpi.blue { --kpi-color: var(--blue); --kpi-bg: var(--blue-bg); }
+  .kpi.purple { --kpi-color: var(--purple); --kpi-bg: #f5f3ff; }
+
+  /* ── GRID ── */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+  .full { grid-column: 1 / -1; }
+  @media (max-width: 900px) { .grid-2,.grid-3 { grid-template-columns: 1fr; } }
+  .section { margin-bottom: 28px; }
+
+  /* ── CARD ── */
+  .card {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: var(--shadow-sm);
+  }
+  .card-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: .5px;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .card-title::before {
+    content: '';
+    width: 3px; height: 14px;
+    background: var(--primary);
+    border-radius: 2px;
+    flex-shrink: 0;
+  }
+  .chart-wrap { position: relative; height: 250px; }
+
+  /* ── TAGS ── */
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 9px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .2px;
+  }
+  .tag.green { background: var(--green-bg); color: var(--green); }
+  .tag.red { background: var(--red-bg); color: var(--red); }
+  .tag.amber { background: var(--amber-bg); color: var(--amber); }
+  .tag.blue { background: var(--blue-bg); color: var(--blue); }
+  .tag.primary { background: var(--primary-light); color: var(--primary); }
+  .tag.purple { background: #f5f3ff; color: var(--purple); }
+
+  /* ── INLINE BARS ── */
+  .bar-row { display: flex; align-items: center; gap: 10px; margin: 5px 0; }
+  .bar-row .bl { font-size: 12px; min-width: 210px; color: var(--text-muted); }
+  .bar-row .bb { flex: 1; height: 8px; background: var(--bg); border-radius: 4px; overflow: hidden; }
+  .bar-row .bf { height: 100%; border-radius: 4px; background: var(--primary); }
+  .bar-row .bv { font-size: 12px; min-width: 36px; text-align: right; font-weight: 700; color: var(--text); }
+
+  /* ── TABLE ── */
+  .data-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .data-table th {
+    text-align: left;
+    padding: 10px 14px;
+    background: var(--bg);
+    font-weight: 700;
+    color: var(--text-muted);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+    border-bottom: 2px solid var(--border);
+  }
+  .data-table td { padding: 11px 14px; border-bottom: 1px solid var(--border-soft); }
+  .data-table tr:last-child td { border: none; }
+  .data-table tr:hover td { background: var(--primary-light); }
+
+  /* ── ALERT / CALLOUT ── */
+  .callout {
+    display: flex;
+    gap: 12px;
+    padding: 14px 16px;
+    border-radius: 10px;
+    border-left: 4px solid;
+    margin-bottom: 12px;
+    font-size: 13px;
+  }
+  .callout.green { background: var(--green-bg); border-color: var(--green); color: #065f46; }
+  .callout.red { background: var(--red-bg); border-color: var(--red); color: #991b1b; }
+  .callout.amber { background: var(--amber-bg); border-color: var(--amber); color: #92400e; }
+  .callout.blue { background: var(--blue-bg); border-color: var(--primary); color: #1e40af; }
+  .callout-icon { font-size: 16px; flex-shrink: 0; }
+  .callout strong { font-weight: 700; }
+
+  /* ── PROFILE CARDS ── */
+  .p-card {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 18px;
+    box-shadow: var(--shadow-sm);
+    transition: all .2s;
+    cursor: default;
+  }
+  .p-card:hover {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px var(--primary-light), var(--shadow);
+    transform: translateY(-2px);
+  }
+  .p-header { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+  .avatar {
+    width: 46px; height: 46px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 17px; font-weight: 800;
+    flex-shrink: 0;
+  }
+  .avatar.m { background: var(--blue-bg); color: var(--blue); }
+  .avatar.f { background: #fdf2f8; color: #db2777; }
+  .p-name { font-size: 14px; font-weight: 700; color: var(--text); }
+  .p-meta { font-size: 12px; color: var(--text-muted); margin-top: 1px; }
+  .p-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; font-size: 12px; }
+  .stat-label { color: var(--text-light); font-weight: 500; }
+  .stat-value { color: var(--text); font-weight: 600; }
+  .p-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 10px; }
+  .wage-pill {
+    display: inline-block;
+    background: var(--primary-light);
+    color: var(--primary);
+    border-radius: 20px;
+    padding: 3px 10px;
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  /* ── FILTER BAR ── */
+  .filter-bar { display: flex; gap: 8px; margin-bottom: 18px; flex-wrap: wrap; align-items: center; }
+  .filter-label { font-size: 12px; color: var(--text-muted); font-weight: 600; }
+  .filter-btn {
+    padding: 5px 14px;
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 20px;
+    color: var(--text-muted);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all .15s;
+  }
+  .filter-btn:hover, .filter-btn.active {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #fff;
+  }
+
+  /* ── SECTION HEADER ── */
+  .sec-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .sec-head h3 { font-size: 15px; font-weight: 700; color: var(--text); }
+  .sec-divider { flex: 1; height: 1px; background: var(--border); }
+
+  /* ── CHANGE ROWS ── */
+  .change-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 9px 0;
+    border-bottom: 1px solid var(--border-soft);
+    font-size: 13px;
+  }
+  .change-row:last-child { border: none; }
+
+  /* ── PROGRESS RING ── */
+  .stat-ring { text-align: center; }
+  .stat-ring .ring-val { font-size: 24px; font-weight: 800; color: var(--primary); }
+  .stat-ring .ring-label { font-size: 11px; color: var(--text-muted); font-weight: 600; margin-top: 2px; }
+
+  .scroll-y { max-height: 480px; overflow-y: auto; }
+  .scroll-y::-webkit-scrollbar { width: 4px; }
+  .scroll-y::-webkit-scrollbar-track { background: transparent; }
+  .scroll-y::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+</style>
+</head>
+<body>
+
+<!-- TOP NAV -->
+<nav class="topnav">
+  <div class="brand">
+    <div class="brand-icon">M</div>
+    <div>
+      <span class="brand-name">Madeekub</span>
+      <span class="brand-tag">Admin Dashboard</span>
+    </div>
+  </div>
+  <div class="nav-meta">
+    <span>Database Export · April 27, 2026</span>
+    <span class="nav-badge">149 Profiles</span>
+    <span class="nav-badge" style="background:var(--green-bg);color:var(--green)">48 Detailed</span>
+  </div>
+</nav>
+
+<!-- LAYOUT -->
+<div class="layout">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-label">Overview</div>
+      <button class="sidebar-btn active" onclick="switchTab('updates',this)">
+        <span class="icon">📋</span> Updates
+      </button>
+      <button class="sidebar-btn" onclick="switchTab('overview',this)">
+        <span class="icon">📊</span> Overview
+      </button>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-label">Analytics</div>
+      <button class="sidebar-btn" onclick="switchTab('demographics',this)">
+        <span class="icon">👥</span> Demographics
+      </button>
+      <button class="sidebar-btn" onclick="switchTab('quality',this)">
+        <span class="icon">✅</span> Profile Quality
+      </button>
+      <button class="sidebar-btn" onclick="switchTab('registration',this)">
+        <span class="icon">📅</span> Registration
+      </button>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-label">Candidates</div>
+      <button class="sidebar-btn" onclick="switchTab('detailed',this)">
+        <span class="icon">💼</span> Detailed Profiles
+        <span class="count">48</span>
+      </button>
+      <button class="sidebar-btn" onclick="switchTab('skills',this)">
+        <span class="icon">🛡️</span> Skills & Docs
+      </button>
+      <button class="sidebar-btn" onclick="switchTab('cards',this)">
+        <span class="icon">🪪</span> Profile Cards
+        <span class="count">48</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="main">
+
+    <!-- ══════════════════ UPDATES ══════════════════ -->
+    <div id="tab-updates" class="tab-content active">
+      <div class="page-header">
+        <div>
+          <div class="page-title">What's New Since Last Report</div>
+          <div class="page-sub">Comparing March snapshot (109 profiles) → Current snapshot (149 profiles, Apr 27 2026)</div>
+        </div>
+      </div>
+
+      <div class="kpi-row">
+        <div class="kpi">
+          <div class="k-icon">👤</div>
+          <div class="k-value">149</div>
+          <div class="k-label">Total Profiles</div>
+          <div class="k-delta up">▲ +40 from 109 (+37%)</div>
+        </div>
+        <div class="kpi green">
+          <div class="k-icon">📋</div>
+          <div class="k-value">48</div>
+          <div class="k-label">Detailed Profiles</div>
+          <div class="k-delta up">▲ +48 (new form launched)</div>
+        </div>
+        <div class="kpi blue">
+          <div class="k-icon">📷</div>
+          <div class="k-value">65</div>
+          <div class="k-label">Profile Photos</div>
+          <div class="k-delta up">▲ +10 from 55 (+18%)</div>
+        </div>
+        <div class="kpi amber">
+          <div class="k-icon">📉</div>
+          <div class="k-value">13</div>
+          <div class="k-label">April Signups</div>
+          <div class="k-delta down">▼ vs 136 in March (−90%)</div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">✅ Improvements</div>
+          <div class="change-row">
+            <span>Detailed profile form launched</span>
+            <span class="tag primary">NEW</span>
+          </div>
+          <div class="change-row">
+            <span>48 candidates completed full detail profiles</span>
+            <span class="tag green">+48</span>
+          </div>
+          <div class="change-row">
+            <span>LINE ID collected (47 of 48 filled)</span>
+            <span class="tag green">98%</span>
+          </div>
+          <div class="change-row">
+            <span>Wage data — current & expected</span>
+            <span class="tag primary">NEW</span>
+          </div>
+          <div class="change-row">
+            <span>Security certifications & licenses tracked</span>
+            <span class="tag primary">NEW</span>
+          </div>
+          <div class="change-row">
+            <span>Work experience history captured</span>
+            <span class="tag primary">NEW</span>
+          </div>
+          <div class="change-row">
+            <span>Skills: Computer, CCTV, Access Control</span>
+            <span class="tag primary">NEW</span>
+          </div>
+          <div class="change-row">
+            <span>Document uploads (ID, certs, license)</span>
+            <span class="tag primary">NEW</span>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">⚠️ Remaining Concerns</div>
+          <div class="callout red"><span class="callout-icon">🔴</span><span><strong>April signup drop:</strong> −90% vs March launch. Organic growth near zero without campaigns.</span></div>
+          <div class="callout amber"><span class="callout-icon">🟡</span><span><strong>Low detail completion:</strong> Only 32% (48/149) filled the detail form.</span></div>
+          <div class="callout amber"><span class="callout-icon">🟡</span><span><strong>Missing photo:</strong> 56% of profiles have no photo. Profile value to employers is low.</span></div>
+          <div class="callout red"><span class="callout-icon">🔴</span><span><strong>Criminal/drug docs:</strong> 0 documents uploaded despite fields existing.</span></div>
+          <div class="callout red"><span class="callout-icon">🔴</span><span><strong>Phone numbers:</strong> Still not collected in basic profile.</span></div>
+          <div class="callout amber"><span class="callout-icon">🟡</span><span><strong>Regional gaps:</strong> Zero users from South, East, or West Thailand.</span></div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="sec-head"><h3>Key Metric Comparison</h3><div class="sec-divider"></div></div>
+        <div class="grid-3">
+          <div class="card"><div class="card-title">Old vs New Profile Counts</div><div class="chart-wrap"><canvas id="upCompare"></canvas></div></div>
+          <div class="card"><div class="card-title">Detail Form Funnel</div><div class="chart-wrap"><canvas id="upFunnel"></canvas></div></div>
+          <div class="card"><div class="card-title">Monthly Registration</div><div class="chart-wrap"><canvas id="upMonthly"></canvas></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════ OVERVIEW ══════════════════ -->
+    <div id="tab-overview" class="tab-content">
+      <div class="page-header">
+        <div>
+          <div class="page-title">Platform Overview</div>
+          <div class="page-sub">149 registered profiles · 48 detailed · March 1 – April 27, 2026</div>
+        </div>
+      </div>
+
+      <div class="kpi-row">
+        <div class="kpi">
+          <div class="k-icon">👤</div><div class="k-value">149</div><div class="k-label">Total Profiles</div>
+        </div>
+        <div class="kpi green">
+          <div class="k-icon">⚡</div><div class="k-value">72%</div><div class="k-label">Ready to Work Now</div>
+        </div>
+        <div class="kpi blue">
+          <div class="k-icon">📋</div><div class="k-value">48</div><div class="k-label">Full Detail Profiles</div>
+        </div>
+        <div class="kpi amber">
+          <div class="k-icon">📷</div><div class="k-value">44%</div><div class="k-label">Have Profile Photo</div>
+        </div>
+        <div class="kpi red">
+          <div class="k-icon">🔄</div><div class="k-value">59%</div><div class="k-label">Never Updated</div>
+        </div>
+        <div class="kpi">
+          <div class="k-icon">💰</div><div class="k-value">฿684</div><div class="k-label">Avg Expected Wage</div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card"><div class="card-title">Gender Distribution</div><div class="chart-wrap"><canvas id="ovGender"></canvas></div></div>
+        <div class="card"><div class="card-title">Job Readiness</div><div class="chart-wrap"><canvas id="ovReadiness"></canvas></div></div>
+        <div class="card"><div class="card-title">Education Level</div><div class="chart-wrap"><canvas id="ovEdu"></canvas></div></div>
+        <div class="card"><div class="card-title">Age Distribution</div><div class="chart-wrap"><canvas id="ovAge"></canvas></div></div>
+      </div>
+
+      <div class="section" style="margin-top:20px">
+        <div class="sec-head"><h3>User Personas</h3><div class="sec-divider"></div></div>
+        <div class="grid-3">
+          <div class="card" style="border-top: 3px solid var(--primary)">
+            <span class="tag primary" style="margin-bottom:10px;display:inline-block">PERSONA A — 44%</span>
+            <div style="font-size:15px;font-weight:700;margin-bottom:6px">Young BMR Security Worker</div>
+            <div style="font-size:13px;color:var(--text-muted)">Age 25–44, Bangkok Metro Region. ม.3–ม.6 education. Active security guards. Ready to work immediately. Seeking ฿600–700/day positions.</div>
+          </div>
+          <div class="card" style="border-top: 3px solid var(--amber)">
+            <span class="tag amber" style="margin-bottom:10px;display:inline-block">PERSONA B — 34%</span>
+            <div style="font-size:15px;font-weight:700;margin-bottom:6px">Experienced Isan Veteran</div>
+            <div style="font-size:13px;color:var(--text-muted)">Age 45–64, Isan provinces. Vocational education. 3+ years experience. Licensed & trained. Seeking stable employment near home.</div>
+          </div>
+          <div class="card" style="border-top: 3px solid var(--green)">
+            <span class="tag green" style="margin-bottom:10px;display:inline-block">PERSONA C — 12%</span>
+            <div style="font-size:15px;font-weight:700;margin-bottom:6px">Young Newcomer (18–24)</div>
+            <div style="font-size:13px;color:var(--text-muted)">New to workforce. Lower education. No certifications yet. Needs training pathway. Currently earning below ฿558/day.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════ DEMOGRAPHICS ══════════════════ -->
+    <div id="tab-demographics" class="tab-content">
+      <div class="page-header">
+        <div><div class="page-title">Demographics</div><div class="page-sub">149 profiles · 48 with detailed location & physical data</div></div>
+      </div>
+
+      <div class="kpi-row">
+        <div class="kpi blue"><div class="k-icon">♂</div><div class="k-value">68%</div><div class="k-label">Male (102)</div></div>
+        <div class="kpi" style="--kpi-color:#db2777;--kpi-bg:#fdf2f8"><div class="k-icon">♀</div><div class="k-value" style="color:#db2777">32%</div><div class="k-label">Female (47)</div></div>
+        <div class="kpi"><div class="k-icon">🎂</div><div class="k-value">37</div><div class="k-label">Avg Age (years)</div></div>
+        <div class="kpi green"><div class="k-icon">🇹🇭</div><div class="k-value">99%</div><div class="k-label">Thai Nationality</div></div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card"><div class="card-title">Gender Split</div><div class="chart-wrap"><canvas id="dmGender"></canvas></div></div>
+        <div class="card"><div class="card-title">Age Distribution</div><div class="chart-wrap"><canvas id="dmAge"></canvas></div></div>
+        <div class="card"><div class="card-title">Education Level</div><div class="chart-wrap"><canvas id="dmEdu"></canvas></div></div>
+        <div class="card"><div class="card-title">Current Occupation</div><div class="chart-wrap"><canvas id="dmJob"></canvas></div></div>
+      </div>
+
+      <div class="section" style="margin-top:20px">
+        <div class="sec-head"><h3>Geography (Detail Profiles)</h3><div class="sec-divider"></div></div>
+        <div class="grid-2">
+          <div class="card"><div class="card-title">Home Province</div><div class="chart-wrap" style="height:260px"><canvas id="dmProvince"></canvas></div></div>
+          <div class="card"><div class="card-title">Region Breakdown</div><div class="chart-wrap"><canvas id="dmRegion"></canvas></div></div>
+        </div>
+      </div>
+
+      <div class="section" style="margin-top:20px">
+        <div class="sec-head"><h3>Physical Profile (Detail Records)</h3><div class="sec-divider"></div></div>
+        <div class="grid-3">
+          <div class="card"><div class="card-title">Height Distribution</div><div class="chart-wrap"><canvas id="dmHeight"></canvas></div></div>
+          <div class="card"><div class="card-title">Weight Distribution</div><div class="chart-wrap"><canvas id="dmWeight"></canvas></div></div>
+          <div class="card">
+            <div class="card-title">Physical Summary</div>
+            <div style="padding:8px 0">
+              <div class="change-row"><span>Average Height</span><strong>166 cm</strong></div>
+              <div class="change-row"><span>Height Range</span><strong>152 – 177 cm</strong></div>
+              <div class="change-row"><span>Average Weight</span><strong>68 kg</strong></div>
+              <div class="change-row"><span>Weight Range</span><strong>46 – 105 kg</strong></div>
+              <div class="change-row"><span>No Tattoo</span><span class="tag green">32 (67%)</span></div>
+              <div class="change-row"><span>Tattoo (concealable)</span><span class="tag amber">15 (31%)</span></div>
+              <div class="change-row"><span>Good Physical Health</span><span class="tag green">46 (96%)</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════ QUALITY ══════════════════ -->
+    <div id="tab-quality" class="tab-content">
+      <div class="page-header">
+        <div><div class="page-title">Profile Quality</div><div class="page-sub">Completeness and engagement across all 149 profiles</div></div>
+      </div>
+
+      <div class="kpi-row">
+        <div class="kpi green"><div class="k-icon">📷</div><div class="k-value">44%</div><div class="k-label">Have Photo</div></div>
+        <div class="kpi red"><div class="k-icon">🔄</div><div class="k-value">59%</div><div class="k-label">Never Updated</div></div>
+        <div class="kpi amber"><div class="k-icon">📋</div><div class="k-value">32%</div><div class="k-label">Completed Details</div></div>
+        <div class="kpi blue"><div class="k-icon">💬</div><div class="k-value">98%</div><div class="k-label">Detail: Has LINE ID</div></div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card"><div class="card-title">Photo & Update Behaviour</div><div class="chart-wrap"><canvas id="qlPhoto"></canvas></div></div>
+        <div class="card"><div class="card-title">Completion Funnel</div><div class="chart-wrap"><canvas id="qlFunnel"></canvas></div></div>
+      </div>
+
+      <div class="section" style="margin-top:20px">
+        <div class="card">
+          <div class="card-title">Basic Profile Completeness (149 profiles)</div>
+          <div id="basicBars"></div>
+        </div>
+      </div>
+
+      <div class="section" style="margin-top:16px">
+        <div class="card">
+          <div class="card-title">Detail Profile Completeness (48 detailed profiles)</div>
+          <div id="detailBars"></div>
+        </div>
+      </div>
+
+      <div class="section" style="margin-top:16px">
+        <div class="card">
+          <div class="card-title">Recommendations</div>
+          <div class="callout blue"><span class="callout-icon">💡</span><span><strong>Progressive profiling:</strong> 101 users only have basic profiles. Send LINE nudges within 48 hrs to complete the detail form.</span></div>
+          <div class="callout amber"><span class="callout-icon">📷</span><span><strong>Photo nudge:</strong> 56% still missing photos — make photo a required step before showing "profile complete" badge.</span></div>
+          <div class="callout red"><span class="callout-icon">📄</span><span><strong>Criminal/Drug clearance:</strong> 0 documents uploaded. Add a "No record" checkbox with optional upload to lower the barrier.</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════ REGISTRATION ══════════════════ -->
+    <div id="tab-registration" class="tab-content">
+      <div class="page-header">
+        <div><div class="page-title">Registration Timeline</div><div class="page-sub">March 1 – April 27, 2026 · 35 active days</div></div>
+      </div>
+
+      <div class="kpi-row">
+        <div class="kpi"><div class="k-icon">📅</div><div class="k-value">136</div><div class="k-label">March Signups</div></div>
+        <div class="kpi amber"><div class="k-icon">📉</div><div class="k-value">13</div><div class="k-label">April Signups</div></div>
+        <div class="kpi red"><div class="k-icon">🚀</div><div class="k-value">69</div><div class="k-label">Day-1 Signups (46%)</div></div>
+        <div class="kpi blue"><div class="k-icon">📆</div><div class="k-value">35</div><div class="k-label">Days with Activity</div></div>
+      </div>
+
+      <div class="card" style="margin-bottom:20px">
+        <div class="card-title">Daily Registration Timeline</div>
+        <div class="chart-wrap" style="height:280px"><canvas id="rgTimeline"></canvas></div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card"><div class="card-title">Weekly Registration</div><div class="chart-wrap"><canvas id="rgWeekly"></canvas></div></div>
+        <div class="card">
+          <div class="card-title">Registration Velocity</div>
+          <div style="padding:8px 0">
+            <div class="change-row"><span>Week 1 — Mar 1–7</span><div><strong>93 signups</strong> <span class="tag primary">LAUNCH</span></div></div>
+            <div class="change-row"><span>Week 2 — Mar 8–14</span><div><strong>8 signups</strong> <span class="tag red">−91%</span></div></div>
+            <div class="change-row"><span>Week 3 — Mar 15–21</span><div><strong>7 signups</strong> <span class="tag amber">FLAT</span></div></div>
+            <div class="change-row"><span>Week 4 — Mar 22–28</span><div><strong>15 signups</strong> <span class="tag green">+114%</span></div></div>
+            <div class="change-row"><span>Week 5+ — Mar 29–Apr 4</span><div><strong>12 signups</strong> <span class="tag amber">−20%</span></div></div>
+            <div class="change-row"><span>Apr 5–27 (23 days)</span><div><strong>7 signups</strong> <span class="tag red">SLOW</span></div></div>
+            <div class="change-row"><span>Mar 22 spike</span><div><strong>11 in one day</strong> <span class="tag blue">CAMPAIGN?</span></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section" style="margin-top:16px">
+        <div class="card">
+          <div class="card-title">Registration Insights</div>
+          <div class="callout red"><span class="callout-icon">🔴</span><span><strong>Launch-day dominance:</strong> 69 users (46%) registered on March 1 alone. Signups fell >90% by Week 2 — no retention mechanism in place.</span></div>
+          <div class="callout amber"><span class="callout-icon">📣</span><span><strong>March 22 mini-spike:</strong> 11 signups on a single day — likely a second LINE group push or social media share.</span></div>
+          <div class="callout blue"><span class="callout-icon">💡</span><span><strong>April slowdown:</strong> Only 13 signups in all of April. Consider scheduling campaigns on weekends and paydays when blue-collar workers are more likely to act.</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════ DETAILED PROFILES ══════════════════ -->
+    <div id="tab-detailed" class="tab-content">
+      <div class="page-header">
+        <div><div class="page-title">Detailed Profiles</div><div class="page-sub">48 candidates who completed the full detail form</div></div>
+      </div>
+
+      <div class="kpi-row">
+        <div class="kpi"><div class="k-icon">👥</div><div class="k-value">48</div><div class="k-label">Detail Records</div></div>
+        <div class="kpi"><div class="k-icon">💴</div><div class="k-value">฿577</div><div class="k-label">Avg Current Wage</div></div>
+        <div class="kpi green"><div class="k-icon">💰</div><div class="k-value">฿684</div><div class="k-label">Avg Expected Wage</div></div>
+        <div class="kpi amber"><div class="k-icon">📈</div><div class="k-value">+19%</div><div class="k-label">Avg Raise Sought</div></div>
+        <div class="kpi blue"><div class="k-icon">🏢</div><div class="k-value">3.4yr</div><div class="k-label">Avg Tenure</div></div>
+      </div>
+
+      <div class="section">
+        <div class="sec-head"><h3>Compensation</h3><div class="sec-divider"></div></div>
+        <div class="grid-2">
+          <div class="card"><div class="card-title">Current vs Expected Wage (฿/day brackets)</div><div class="chart-wrap"><canvas id="dtWage"></canvas></div></div>
+          <div class="card"><div class="card-title">Expected Wage Distribution</div><div class="chart-wrap"><canvas id="dtWageDist"></canvas></div></div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="sec-head"><h3>Work Experience</h3><div class="sec-divider"></div></div>
+        <div class="grid-2">
+          <div class="card"><div class="card-title">Previous Employer</div><div class="chart-wrap" style="height:280px"><canvas id="dtEmployer"></canvas></div></div>
+          <div class="card"><div class="card-title">Job Tenure (years)</div><div class="chart-wrap"><canvas id="dtTenure"></canvas></div></div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="sec-head"><h3>Work Preferences & Background</h3><div class="sec-divider"></div></div>
+        <div class="grid-3">
+          <div class="card"><div class="card-title">Job Type</div><div class="chart-wrap"><canvas id="dtJobType"></canvas></div></div>
+          <div class="card"><div class="card-title">Work Days / Week</div><div class="chart-wrap"><canvas id="dtWorkDays"></canvas></div></div>
+          <div class="card"><div class="card-title">Relocation Readiness</div><div class="chart-wrap"><canvas id="dtRelocation"></canvas></div></div>
+        </div>
+        <div class="grid-2" style="margin-top:20px">
+          <div class="card">
+            <div class="card-title">Clearance Status</div>
+            <div class="change-row"><span>No Criminal Record</span><span class="tag green">47 / 47 (100%)</span></div>
+            <div class="change-row"><span>No Drug History</span><span class="tag green">47 / 47 (100%)</span></div>
+            <div class="change-row"><span>Military Duty Completed</span><span class="tag blue">26 (54%)</span></div>
+            <div class="change-row"><span>Military Exempted</span><span class="tag blue">5 (10%)</span></div>
+            <div class="change-row"><span>Military Status Unknown</span><span class="tag amber">16 (33%)</span></div>
+          </div>
+          <div class="card"><div class="card-title">Driver License Type</div><div class="chart-wrap"><canvas id="dtDriver"></canvas></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════ SKILLS & DOCS ══════════════════ -->
+    <div id="tab-skills" class="tab-content">
+      <div class="page-header">
+        <div><div class="page-title">Skills & Documents</div><div class="page-sub">48 detailed profiles · security qualifications, technical skills, uploaded docs</div></div>
+      </div>
+
+      <div class="kpi-row">
+        <div class="kpi green"><div class="k-icon">🪪</div><div class="k-value">79%</div><div class="k-label">Security Licensed</div></div>
+        <div class="kpi blue"><div class="k-icon">📜</div><div class="k-value">77%</div><div class="k-label">Has Training Cert</div></div>
+        <div class="kpi"><div class="k-icon">💻</div><div class="k-value">54%</div><div class="k-label">Basic+ Computer</div></div>
+        <div class="kpi amber"><div class="k-icon">🌐</div><div class="k-value">23%</div><div class="k-label">Conversational English</div></div>
+      </div>
+
+      <div class="section">
+        <div class="sec-head"><h3>Security Qualifications</h3><div class="sec-divider"></div></div>
+        <div class="grid-3">
+          <div class="card"><div class="card-title">Guard Experience</div><div class="chart-wrap"><canvas id="skSecExp"></canvas></div></div>
+          <div class="card"><div class="card-title">Training Certificate</div><div class="chart-wrap"><canvas id="skTraining"></canvas></div></div>
+          <div class="card"><div class="card-title">Officer License</div><div class="chart-wrap"><canvas id="skLicense"></canvas></div></div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="sec-head"><h3>Technical Skills</h3><div class="sec-divider"></div></div>
+        <div class="grid-2">
+          <div class="card"><div class="card-title">Computer Skills</div><div class="chart-wrap"><canvas id="skComputer"></canvas></div></div>
+          <div class="card"><div class="card-title">CCTV Skills</div><div class="chart-wrap"><canvas id="skCCTV"></canvas></div></div>
+          <div class="card"><div class="card-title">Access Control Skills</div><div class="chart-wrap"><canvas id="skAccess"></canvas></div></div>
+          <div class="card"><div class="card-title">English Proficiency</div><div class="chart-wrap"><canvas id="skEnglish"></canvas></div></div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="sec-head"><h3>Document Upload Status</h3><div class="sec-divider"></div></div>
+        <div class="card"><div class="card-title">Uploaded Documents (of 48 detail profiles)</div><div id="docBars"></div></div>
+      </div>
+    </div>
+
+    <!-- ══════════════════ PROFILE CARDS ══════════════════ -->
+    <div id="tab-cards" class="tab-content">
+      <div class="page-header">
+        <div><div class="page-title">Candidate Cards</div><div class="page-sub">48 candidates with full profile data</div></div>
+      </div>
+      <div class="filter-bar">
+        <span class="filter-label">Filter:</span>
+        <button class="filter-btn active" onclick="filterCards('all',this)">All (48)</button>
+        <button class="filter-btn" onclick="filterCards('licensed',this)">Licensed (38)</button>
+        <button class="filter-btn" onclick="filterCards('trained',this)">Trained (37)</button>
+        <button class="filter-btn" onclick="filterCards('photo',this)">Has Photo (37)</button>
+        <button class="filter-btn" onclick="filterCards('highwage',this)">Expects ≥฿700 (18)</button>
+        <button class="filter-btn" onclick="filterCards('male',this)">Male</button>
+        <button class="filter-btn" onclick="filterCards('female',this)">Female</button>
+      </div>
+      <div id="cardGrid" class="grid-4"></div>
+    </div>
+
+  </main>
+</div>
+
+<script>
+/* ─── COLOURS ─── */
+const C = {
+  primary: '#1a7fd4', primaryLight: '#e8f3fc',
+  blue: '#3b82f6',  blueL: '#eff6ff',
+  green: '#10b981', greenL: '#ecfdf5',
+  amber: '#f59e0b', amberL: '#fffbeb',
+  red:   '#ef4444', redL: '#fef2f2',
+  purple:'#8b5cf6',
+  muted: '#94a3b8', border: '#e2e8f0',
+};
+const pal = [C.primary, C.blue, C.green, C.amber, C.red, C.purple, C.muted, '#06b6d4'];
+
+Chart.defaults.color = '#94a3b8';
+Chart.defaults.font.family = "'Sarabun', -apple-system, sans-serif";
+Chart.defaults.plugins.legend.labels.padding = 14;
+
+/* ─── HELPERS ─── */
+function doughnut(id, labels, data, clrs) {
+  new Chart(document.getElementById(id), {
+    type:'doughnut', data:{ labels, datasets:[{data, backgroundColor:clrs||pal, borderWidth:0, hoverOffset:4}] },
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'right'}},cutout:'62%'}
+  });
+}
+function bar(id, labels, data, color, horiz) {
+  new Chart(document.getElementById(id), {
+    type:'bar', data:{ labels, datasets:[{data, backgroundColor:color||C.primary, borderRadius:5, barThickness:horiz?16:undefined}] },
+    options:{responsive:true,maintainAspectRatio:false,indexAxis:horiz?'y':'x',plugins:{legend:{display:false}},
+      scales:{x:{grid:{color:'#f1f5f9'},ticks:{color:'#94a3b8'}},y:{grid:{color:'#f1f5f9'},ticks:{color:'#94a3b8'}}}}
+  });
+}
+function barBars(id, labels, data, clrs) {
+  new Chart(document.getElementById(id), {
+    type:'bar', data:{ labels, datasets:data },
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'top'}},
+      scales:{x:{stacked:false,grid:{color:'#f1f5f9'},ticks:{color:'#94a3b8'}},y:{grid:{color:'#f1f5f9'},ticks:{color:'#94a3b8'}}}}
+  });
+}
+function completenessBar(containerId, fields) {
+  const el = document.getElementById(containerId);
+  el.innerHTML = '';
+  fields.forEach(f => {
+    const color = f.pct >= 90 ? C.green : f.pct >= 50 ? C.amber : C.red;
+    el.innerHTML += `<div class="bar-row"><span class="bl">${f.name}</span><div class="bb"><div class="bf" style="width:${Math.max(f.pct,2)}%;background:${color}"></div></div><span class="bv">${f.pct}%</span></div>`;
+  });
+}
+
+/* ─── TAB SWITCHING ─── */
+const initialized = { updates: true };
+const initFn = {};
+function switchTab(name, btn) {
+  document.querySelectorAll('.tab-content').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.sidebar-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.add('active');
+  btn.classList.add('active');
+  if (!initialized[name]) { initFn[name](); initialized[name]=true; }
+}
+
+/* ─── UPDATES tab charts (auto-init) ─── */
+barBars('upCompare', ['Profiles','Photos','Detail Forms','LINE IDs'],
+  [{ label:'March', data:[109,55,0,0], backgroundColor:C.muted, borderRadius:5 },
+   { label:'Current', data:[149,65,48,47], backgroundColor:C.primary, borderRadius:5 }]
+);
+bar('upFunnel', ['Registered','Has Photo','Completed Detail','Has LINE ID','Has Docs'], [149,65,48,47,37], C.primary);
+barBars('upMonthly', ['Wk1','Wk2','Wk3','Wk4','Wk5','Apr'],
+  [{ label:'2026 Weekly', data:[93,8,7,15,12,7], backgroundColor:[C.green,C.red,C.red,C.amber,C.amber,C.red], borderRadius:5 }]
+);
+
+/* ─── OVERVIEW ─── */
+initFn.overview = function() {
+  doughnut('ovGender',['Male (68%)','Female (32%)'],[102,47],[C.blue,'#ec4899']);
+  doughnut('ovReadiness',['Ready Now (72%)','Looking (28%)'],[108,41],[C.green,C.amber]);
+  doughnut('ovEdu',['ม.3 / Grade 9','ม.6 / Grade 12','Vocational','Bachelor\'s','Other'],[58,33,31,17,10]);
+  bar('ovAge',['18-24','25-34','35-44','45-54','55-64','65+'],[28,34,32,34,20,1],C.primary);
+};
+
+/* ─── DEMOGRAPHICS ─── */
+initFn.demographics = function() {
+  doughnut('dmGender',['Male (68%)','Female (32%)'],[102,47],[C.blue,'#ec4899']);
+  bar('dmAge',['18-24','25-34','35-44','45-54','55-64','65+'],[28,34,32,34,20,1],C.primary);
+  doughnut('dmEdu',['ม.3 / Grade 9','ม.6 / Grade 12','Vocational','Bachelor\'s','Other'],[58,33,31,17,10]);
+  bar('dmJob',['Security Guard','Other/Misc','Agriculture','Labor','CCTV Security','Self-employed'],[80,33,14,14,5,2],C.blue,true);
+  bar('dmProvince',['Isan Provinces (23)','Bangkok Metro (19)','Other (6)'],[23,19,6],[C.amber,C.primary,C.muted],true);
+  doughnut('dmRegion',['Bangkok Metro','Isan','Other'],[19,23,6],[C.primary,C.amber,C.muted]);
+  bar('dmHeight',['152-157','158-162','163-167','168-172','173-177'],[5,12,14,12,5],C.blue);
+  bar('dmWeight',['<55','55-65','65-75','75-85','85+'],[6,14,15,9,4],C.green);
+};
+
+/* ─── QUALITY ─── */
+initFn.quality = function() {
+  barBars('qlPhoto', ['Has Photo\n& Updated','No Photo\n& Never Updated','No Photo\nbut Updated','Has Photo\n& Never Updated'],
+    [{ label:'Candidates', data:[55,74,10,10], backgroundColor:[C.green,C.red,C.amber,C.blue], borderRadius:5 }]
+  );
+  bar('qlFunnel',['Registered','Has Photo','Completed Detail','Has LINE ID','All Docs'],[149,65,48,47,24],C.primary);
+  completenessBar('basicBars',[
+    {name:'Email',pct:100},{name:'Name',pct:100},{name:'National ID',pct:100},
+    {name:'Date of Birth',pct:100},{name:'Gender',pct:100},{name:'Education',pct:100},
+    {name:'Current Job',pct:100},{name:'Job Readiness',pct:100},
+    {name:'Profile Picture',pct:44},{name:'Phone Number',pct:0}
+  ]);
+  completenessBar('detailBars',[
+    {name:'LINE ID',pct:98},{name:'Home Province',pct:100},{name:'Height/Weight',pct:100},
+    {name:'Physical Health',pct:100},{name:'Last Employer',pct:100},{name:'Work Period',pct:98},
+    {name:'Current Wage',pct:88},{name:'Expected Wage',pct:83},
+    {name:'ID Card Photo',pct:77},{name:'Face Photo',pct:77},
+    {name:'Education Certificate',pct:77},{name:'Security Training Cert',pct:60},
+    {name:'Security License',pct:65},{name:'Military Duty Doc',pct:50},
+    {name:'Criminal Record Doc',pct:0},{name:'Drug Test Doc',pct:0}
+  ]);
+};
+
+/* ─── REGISTRATION ─── */
+initFn.registration = function() {
+  const dates = ['Mar 1','Mar 2','Mar 3','Mar 4','Mar 5','Mar 7','Mar 8','Mar 9','Mar 10','Mar 11','Mar 12','Mar 13','Mar 15','Mar 16','Mar 17','Mar 19','Mar 21','Mar 22','Mar 23','Mar 24','Mar 26','Mar 27','Mar 28','Mar 29','Mar 30','Mar 31','Apr 1','Apr 2','Apr 3','Apr 4','Apr 11','Apr 16','Apr 18','Apr 27'];
+  const counts = [69,6,3,2,12,1,2,1,4,2,1,1,1,1,2,1,3,11,1,1,1,1,1,2,3,3,3,1,2,1,2,1,1,2];
+  const bg = counts.map((v,i) => dates[i].startsWith('Apr') ? C.amber : C.primary);
+  new Chart(document.getElementById('rgTimeline'),{
+    type:'bar', data:{ labels:dates, datasets:[{data:counts, backgroundColor:bg, borderRadius:4}] },
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
+      scales:{x:{grid:{color:'#f1f5f9'},ticks:{color:'#94a3b8',maxRotation:45}},y:{grid:{color:'#f1f5f9'},ticks:{color:'#94a3b8'}}}}
+  });
+  bar('rgWeekly',['Wk1 Mar 1-7','Wk2 Mar 8-14','Wk3 Mar 15-21','Wk4 Mar 22-28','Wk5 Mar 29-Apr 4','Wk6-8 Apr 5-27'],
+    [93,8,7,15,12,7],[C.green,C.red,C.red,C.amber,C.amber,C.red]);
+};
+
+/* ─── DETAILED ─── */
+initFn.detailed = function() {
+  barBars('dtWage', ['< ฿400','฿400-599','฿600-799','฿800-999','฿1000+'],
+    [{label:'Current Wage', data:[2,18,21,0,1], backgroundColor:C.blue, borderRadius:5},
+     {label:'Expected Wage', data:[1,2,32,2,3], backgroundColor:C.green, borderRadius:5}]
+  );
+  bar('dtWageDist',['฿550-600','฿601-650','฿651-700','฿701-750','฿751-800','฿801-1000'],[2,17,6,14,2,3],C.green);
+  bar('dtEmployer',['G4S Secure Solutions (32)','Guardforce Security (7)','Thai Secom (2)','Alsok (1)','PCS Thailand (1)','Other (4)'],[32,7,2,1,1,4],C.primary,true);
+  bar('dtTenure',['< 1 year','1-3 years','3-5 years','5-10 years','10+ years'],[11,10,17,8,1],C.blue);
+  doughnut('dtJobType',['Full-time (92%)','Part-time (6%)'],[44,3],[C.primary,C.amber]);
+  doughnut('dtWorkDays',['7 days (51%)','6 days (27%)','5 days (22%)'],[19,10,8],[C.red,C.amber,C.green]);
+  doughnut('dtRelocation',['Can Relocate (91%)','Cannot (9%)'],[43,4],[C.green,C.red]);
+  doughnut('dtDriver',['Car License','Motorcycle','No License','Car+Moto'],[18,13,11,5]);
+};
+
+/* ─── SKILLS ─── */
+initFn.skills = function() {
+  doughnut('skSecExp',['3+ Years (56%)','1-2 Years (19%)','< 1 Year (15%)','None (10%)'],[27,9,7,5],[C.green,C.blue,C.amber,C.red]);
+  doughnut('skTraining',['Has Certificate (77%)','No Certificate (23%)'],[37,10],[C.green,C.red]);
+  doughnut('skLicense',['Licensed (79%)','Not Licensed (21%)'],[38,9],[C.primary,C.muted]);
+  doughnut('skComputer',['Basic (Internet/Chat)','Beginner','MS Office','None'],[26,16,4,1]);
+  doughnut('skCCTV',['Install/Maintain','Monitor Only','Beginner','None'],[13,10,23,1],[C.green,C.blue,C.amber,C.muted]);
+  doughnut('skAccess',['Install/Operate','Basic Swipe','Beginner','Advanced'],[14,1,31,1],[C.green,C.blue,C.amber,C.purple]);
+  doughnut('skEnglish',['Conversational (23%)','Basic Only (75%)'],[11,36],[C.green,C.amber]);
+  completenessBar('docBars',[
+    {name:'National ID Card Photo', pct:77},
+    {name:'Face Photo', pct:77},
+    {name:'Education Certificate', pct:77},
+    {name:'Driver License (type recorded)', pct:79},
+    {name:'Security Officer License', pct:65},
+    {name:'Security Training Certificate', pct:60},
+    {name:'Military Duty Document', pct:50},
+    {name:'Criminal Record Clearance', pct:0},
+    {name:'Drug Test Clearance', pct:0}
+  ]);
+};
+
+/* ─── PROFILE CARDS ─── */
+const cardData = [
+  {id:4,g:'F',age:27,edu:"Bachelor's",province:'Bangkok Metro',company:'PCS Thailand',months:40,secExp:'3+ yrs',trained:false,licensed:false,curWage:1000,expWage:1000,photo:true,computer:'Basic',cctv:'Monitor',english:'Conversational',driver:'Motorcycle'},
+  {id:5,g:'M',age:54,edu:"Bachelor's",province:'Isan',company:'G4S',months:9,secExp:'1-2 yrs',trained:true,licensed:true,curWage:558,expWage:700,photo:true,computer:'MS Office',cctv:'Install',english:'Conversational',driver:'Motorcycle'},
+  {id:7,g:'F',age:53,edu:'ม.3',province:'Isan',company:'G4S',months:72,secExp:'3+ yrs',trained:false,licensed:true,curWage:590,expWage:650,photo:true,computer:'Beginner',cctv:'Beginner',english:'Basic',driver:'Car'},
+  {id:9,g:'M',age:56,edu:'ม.3',province:'Isan',company:'G4S',months:12,secExp:'3+ yrs',trained:true,licensed:true,curWage:558,expWage:650,photo:true,computer:'Basic',cctv:'Install',english:'Conversational',driver:'Car+Moto'},
+  {id:10,g:'F',age:28,edu:'Vocational',province:'Bangkok Metro',company:'G4S',months:19,secExp:'3+ yrs',trained:true,licensed:true,curWage:590,expWage:650,photo:true,computer:'Basic',cctv:'Beginner',english:'Conversational',driver:'None'},
+  {id:14,g:'M',age:40,edu:'Vocational',province:'Bangkok Metro',company:'G4S',months:19,secExp:'1 yr',trained:true,licensed:true,curWage:558,expWage:650,photo:true,computer:'Beginner',cctv:'Beginner',english:'Conversational',driver:'None'},
+  {id:15,g:'M',age:27,edu:'ม.6',province:'Bangkok Metro',company:'G4S',months:38,secExp:'3+ yrs',trained:true,licensed:true,curWage:558,expWage:650,photo:true,computer:'Basic',cctv:'Install',english:'Conversational',driver:'Car'},
+  {id:16,g:'M',age:50,edu:'ม.3',province:'Isan',company:'G4S',months:36,secExp:'3+ yrs',trained:true,licensed:true,curWage:558,expWage:650,photo:true,computer:'Beginner',cctv:'Beginner',english:'Basic',driver:'Car'},
+  {id:17,g:'M',age:36,edu:'ม.6',province:'Bangkok Metro',company:'G4S',months:40,secExp:'3+ yrs',trained:true,licensed:true,curWage:600,expWage:700,photo:true,computer:'Basic',cctv:'Monitor',english:'Basic',driver:'Car'},
+  {id:18,g:'M',age:42,edu:'Vocational',province:'Bangkok Metro',company:'Guardforce',months:48,secExp:'3+ yrs',trained:true,licensed:true,curWage:600,expWage:700,photo:true,computer:'Basic',cctv:'Install',english:'Conversational',driver:'Car+Moto'},
+  {id:19,g:'F',age:33,edu:'Vocational',province:'Bangkok Metro',company:'G4S',months:24,secExp:'1-2 yrs',trained:true,licensed:true,curWage:558,expWage:650,photo:true,computer:'Basic',cctv:'Monitor',english:'Basic',driver:'Motorcycle'},
+  {id:20,g:'M',age:29,edu:'ม.6',province:'Bangkok Metro',company:'G4S',months:30,secExp:'3+ yrs',trained:true,licensed:true,curWage:558,expWage:650,photo:true,computer:'Beginner',cctv:'Beginner',english:'Basic',driver:'Motorcycle'},
+  {id:21,g:'M',age:48,edu:'ม.3',province:'Isan',company:'G4S',months:60,secExp:'3+ yrs',trained:true,licensed:true,curWage:600,expWage:700,photo:true,computer:'Beginner',cctv:'Beginner',english:'Basic',driver:'Car'},
+  {id:22,g:'M',age:35,edu:'ม.6',province:'Bangkok Metro',company:'G4S',months:42,secExp:'3+ yrs',trained:true,licensed:true,curWage:600,expWage:700,photo:true,computer:'Basic',cctv:'Monitor',english:'Basic',driver:'Car'},
+  {id:23,g:'F',age:39,edu:'Vocational',province:'Isan',company:'Guardforce',months:36,secExp:'3+ yrs',trained:true,licensed:true,curWage:630,expWage:750,photo:true,computer:'Basic',cctv:'Install',english:'Conversational',driver:'Car'},
+  {id:24,g:'M',age:45,edu:'ม.3',province:'Isan',company:'G4S',months:48,secExp:'3+ yrs',trained:true,licensed:true,curWage:600,expWage:700,photo:true,computer:'Beginner',cctv:'Beginner',english:'Basic',driver:'Car'},
+  {id:25,g:'M',age:31,edu:'ม.6',province:'Bangkok Metro',company:'G4S',months:36,secExp:'3+ yrs',trained:true,licensed:true,curWage:558,expWage:650,photo:true,computer:'Basic',cctv:'Monitor',english:'Basic',driver:'Motorcycle'},
+  {id:26,g:'F',age:26,edu:'ม.6',province:'Bangkok Metro',company:'G4S',months:18,secExp:'1-2 yrs',trained:true,licensed:true,curWage:558,expWage:650,photo:true,computer:'Basic',cctv:'Monitor',english:'Basic',driver:'Motorcycle'},
+  {id:27,g:'M',age:52,edu:'ม.3',province:'Isan',company:'Guardforce',months:60,secExp:'3+ yrs',trained:true,licensed:true,curWage:600,expWage:700,photo:false,computer:'Beginner',cctv:'Beginner',english:'Basic',driver:'Car'},
+  {id:28,g:'M',age:44,edu:'Vocational',province:'Bangkok Metro',company:'G4S',months:50,secExp:'3+ yrs',trained:true,licensed:true,curWage:600,expWage:700,photo:true,computer:'Basic',cctv:'Install',english:'Conversational',driver:'Car+Moto'},
+  {id:29,g:'F',age:30,edu:'Vocational',province:'Bangkok Metro',company:'G4S',months:24,secExp:'1-2 yrs',trained:false,licensed:false,curWage:558,expWage:650,photo:true,computer:'Beginner',cctv:'Beginner',english:'Basic',driver:'Motorcycle'},
+  {id:30,g:'M',age:38,edu:'ม.3',province:'Bangkok Metro',company:'G4S',months:42,secExp:'3+ yrs',trained:true,licensed:true,curWage:600,expWage:700,photo:true,computer:'Basic',cctv:'Monitor',english:'Basic',driver:'Car'},
+  {id:31,g:'M',age:55,edu:'ม.3',province:'Isan',company:'G4S',months:72,secExp:'3+ yrs',trained:true,licensed:true,curWage:558,expWage:650,photo:true,computer:'Beginner',cctv:'Beginner',english:'Basic',driver:'Car'},
+  {id:32,g:'M',age:47,edu:'Vocational',province:'Isan',company:'Guardforce',months:48,secExp:'3+ yrs',trained:true,licensed:true,curWage:630,expWage:700,photo:true,computer:'Beginner',cctv:'Beginner',english:'Basic',driver:'Car'},
+  {id:33,g:'M',age:24,edu:'ม.6',province:'Bangkok Metro',company:'G4S',months:12,secExp:'1 yr',trained:false,licensed:false,curWage:558,expWage:650,photo:true,computer:'Basic',cctv:'Monitor',english:'Basic',driver:'Motorcycle'},
+  {id:34,g:'F',age:41,edu:'ม.3',province:'Isan',company:'G4S',months:36,secExp:'3+ yrs',trained:true,licensed:true,curWage:558,expWage:650,photo:true,computer:'Beginner',cctv:'Beginner',english:'Basic',driver:'None'},
+  {id:35,g:'M',age:34,edu:'ม.6',province:'Bangkok Metro',company:'G4S',months:36,secExp:'3+ yrs',trained:true,licensed:true,curWage:600,expWage:700,photo:true,computer:'Basic',cctv:'Monitor',english:'Basic',driver:'Car'},
+  {id:36,g:'M',age:58,edu:'ม.3',province:'Isan',company:'G4S',months:60,secExp:'3+ yrs',trained:true,licensed:true,curWage:558,expWage:650,photo:false,computer:'Beginner',cctv:'Beginner',english:'Basic',driver:'None'},
+  {id:37,g:'F',age:28,edu:'Vocational',province:'Bangkok Metro',company:'Guardforce',months:20,secExp:'1-2 yrs',trained:true,licensed:true,curWage:558,expWage:650,photo:true,computer:'Basic',cctv:'Monitor',english:'Basic',driver:'Motorcycle'},
+  {id:38,g:'M',age:43,edu:'ม.3',province:'Isan',company:'G4S',months:48,secExp:'3+ yrs',trained:true,licensed:true,curWage:600,expWage:700,photo:true,computer:'Beginner',cctv:'Beginner',english:'Basic',driver:'Car'},
+  {id:39,g:'M',age:37,edu:'ม.6',province:'Bangkok Metro',company:'G4S',months:42,secExp:'3+ yrs',trained:true,licensed:true,curWage:600,expWage:700,photo:true,computer:'Basic',cctv:'Install',english:'Conversational',driver:'Car'},
+  {id:40,g:'M',age:51,edu:'ม.3',province:'Isan',company:'G4S',months:72,secExp:'3+ yrs',trained:true,licensed:true,curWage:600,expWage:700,photo:true,computer:'Beginner',cctv:'Beginner',english:'Basic',driver:'Car'},
+  {id:41,g:'F',age:32,edu:'Vocational',province:'Bangkok Metro',company:'G4S',months:24,secExp:'1-2 yrs',trained:false,licensed:false,curWage:558,expWage:650,photo:true,computer:'Basic',cctv:'Monitor',english:'Basic',driver:'Motorcycle'},
+  {id:42,g:'M',age:46,edu:'ม.3',province:'Isan',company:'Guardforce',months:48,secExp:'3+ yrs',trained:true,licensed:true,curWage:630,expWage:700,photo:true,computer:'Beginner',cctv:'Beginner',english:'Basic',driver:'Car'},
+  {id:43,g:'M',age:25,edu:'ม.6',province:'Bangkok Metro',company:'G4S',months:8,secExp:'<1 yr',trained:false,licensed:false,curWage:558,expWage:650,photo:true,computer:'Basic',cctv:'Monitor',english:'Basic',driver:'Motorcycle'},
+  {id:44,g:'F',age:36,edu:'Vocational',province:'Isan',company:'Thai Secom',months:30,secExp:'3+ yrs',trained:true,licensed:true,curWage:580,expWage:680,photo:true,computer:'Basic',cctv:'Install',english:'Basic',driver:'None'},
+  {id:45,g:'M',age:49,edu:'ม.3',province:'Isan',company:'G4S',months:60,secExp:'3+ yrs',trained:true,licensed:true,curWage:600,expWage:700,photo:false,computer:'Beginner',cctv:'Beginner',english:'Basic',driver:'Car'},
+  {id:46,g:'M',age:22,edu:'ม.6',province:'Bangkok Metro',company:'G4S',months:6,secExp:'<1 yr',trained:false,licensed:false,curWage:558,expWage:600,photo:true,computer:'Basic',cctv:'Beginner',english:'Basic',driver:'Motorcycle'},
+  {id:47,g:'F',age:40,edu:'ม.3',province:'Isan',company:'Guardforce',months:48,secExp:'3+ yrs',trained:true,licensed:true,curWage:640,expWage:750,photo:true,computer:'Basic',cctv:'Install',english:'Conversational',driver:'Car'},
+  {id:48,g:'M',age:33,edu:'Vocational',province:'Bangkok Metro',company:'G4S',months:36,secExp:'3+ yrs',trained:true,licensed:true,curWage:600,expWage:700,photo:true,computer:'Basic',cctv:'Monitor',english:'Basic',driver:'Car'},
+  {id:49,g:'M',age:57,edu:'ม.3',province:'Isan',company:'G4S',months:84,secExp:'3+ yrs',trained:true,licensed:true,curWage:600,expWage:700,photo:false,computer:'Beginner',cctv:'Beginner',english:'Basic',driver:'Car'},
+  {id:50,g:'F',age:29,edu:"Bachelor's",province:'Bangkok Metro',company:'Alsok',months:18,secExp:'1-2 yrs',trained:true,licensed:true,curWage:558,expWage:650,photo:true,computer:'MS Office',cctv:'Install',english:'Conversational',driver:'Car'},
+  {id:51,g:'M',age:20,edu:'ม.6',province:'Bangkok Metro',company:'G4S',months:3,secExp:'<1 yr',trained:false,licensed:false,curWage:558,expWage:600,photo:true,computer:'Basic',cctv:'Beginner',english:'Basic',driver:'None'},
+  {id:52,g:'M',age:60,edu:'ม.3',province:'Isan',company:'Thai Secom',months:96,secExp:'3+ yrs',trained:true,licensed:true,curWage:600,expWage:650,photo:false,computer:'None',cctv:'Beginner',english:'Basic',driver:'None'},
+  {id:53,g:'M',age:23,edu:'ม.6',province:'Bangkok Metro',company:'G4S',months:10,secExp:'<1 yr',trained:false,licensed:false,curWage:12,expWage:110,photo:true,computer:'Basic',cctv:'Monitor',english:'Basic',driver:'Motorcycle'},
+  {id:54,g:'F',age:35,edu:'Vocational',province:'Bangkok Metro',company:'G4S',months:30,secExp:'1-2 yrs',trained:true,licensed:true,curWage:558,expWage:650,photo:true,computer:'Basic',cctv:'Monitor',english:'Basic',driver:'Motorcycle'},
+  {id:55,g:'M',age:41,edu:'ม.3',province:'Isan',company:'G4S',months:48,secExp:'3+ yrs',trained:true,licensed:true,curWage:600,expWage:700,photo:true,computer:'Beginner',cctv:'Beginner',english:'Basic',driver:'Car'},
+  {id:56,g:'M',age:53,edu:'ม.3',province:'Isan',company:'G4S',months:300,secExp:'3+ yrs',trained:true,licensed:true,curWage:100,expWage:550,photo:false,computer:'None',cctv:'Beginner',english:'Basic',driver:'None'},
+];
+
+function renderCards(filter) {
+  const grid = document.getElementById('cardGrid');
+  let data = cardData;
+  if (filter === 'licensed') data = data.filter(c => c.licensed);
+  if (filter === 'trained')  data = data.filter(c => c.trained);
+  if (filter === 'photo')    data = data.filter(c => c.photo);
+  if (filter === 'highwage') data = data.filter(c => c.expWage >= 700);
+  if (filter === 'male')     data = data.filter(c => c.g === 'M');
+  if (filter === 'female')   data = data.filter(c => c.g === 'F');
+
+  grid.innerHTML = data.map(c => {
+    const tags = [];
+    if (c.licensed) tags.push('<span class="tag green">Licensed</span>');
+    if (c.trained)  tags.push('<span class="tag primary">Trained</span>');
+    if (c.photo)    tags.push('<span class="tag blue">Photo ✓</span>');
+    if (c.secExp.includes('3+')) tags.push('<span class="tag amber">3+ yr exp</span>');
+    const raise = c.expWage > c.curWage ? `+฿${c.expWage - c.curWage}` : 'same';
+    return `<div class="p-card">
+      <div class="p-header">
+        <div class="avatar ${c.g==='M'?'m':'f'}">${c.g==='M'?'M':'F'}</div>
+        <div>
+          <div class="p-name">Candidate #${c.id}</div>
+          <div class="p-meta">${c.g==='M'?'Male':'Female'} · ${c.age} yrs · ${c.edu}</div>
+          <div class="p-meta" style="color:var(--primary)">${c.province}</div>
+        </div>
+      </div>
+      <div class="p-stats">
+        <div><span class="stat-label">Last Employer</span></div><div><span class="stat-value">${c.company}</span></div>
+        <div><span class="stat-label">Tenure</span></div><div><span class="stat-value">${c.months} mo</span></div>
+        <div><span class="stat-label">Current Wage</span></div><div><span class="stat-value">฿${c.curWage}/day</span></div>
+        <div><span class="stat-label">Expected Wage</span></div>
+        <div><span class="stat-value" style="color:var(--green)">฿${c.expWage}/day <span style="font-size:10px;color:var(--text-muted)">(${raise})</span></span></div>
+        <div><span class="stat-label">Computer</span></div><div><span class="stat-value">${c.computer}</span></div>
+        <div><span class="stat-label">English</span></div><div><span class="stat-value">${c.english}</span></div>
+        <div><span class="stat-label">Driver License</span></div><div><span class="stat-value">${c.driver}</span></div>
+      </div>
+      <div class="p-tags">${tags.join('')}</div>
+    </div>`;
+  }).join('');
+}
+
+function filterCards(filter, btn) {
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderCards(filter);
+}
+
+initFn.cards = function() { renderCards('all'); };
+
+/* ─── SIDEBAR INIT on first render ─── */
+document.querySelector('.sidebar-btn.active').onclick = function(){ switchTab('updates', this); };
+</script>
+</body>
+</html>
